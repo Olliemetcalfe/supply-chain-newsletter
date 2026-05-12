@@ -1,0 +1,28 @@
+name: Weekly Supply Chain Newsletter
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"  # Every Monday at 7am UTC
+  workflow_dispatch:       # Allow manual trigger from Actions tab
+
+jobs:
+  send-newsletter:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r newsletter/requirements.txt
+
+      - name: Send newsletter
+        run: python newsletter/newsletter.py
+        env:
+          NEWSAPI_KEY: ${{ secrets.NEWSAPI_KEY }}
+          SENDGRID_API_KEY: ${{ secrets.SENDGRID_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          TO_EMAIL: ${{ secrets.TO_EMAIL }}
